@@ -6,13 +6,13 @@ import torch
 from sklearn.metrics import classification_report
 from torch.utils.data import DataLoader
 
-from src.model import TinyCNN
+from src.resnet import model_from_checkpoint
 from src.train import load_dataset
 
 
 @torch.inference_mode()
 def evaluate_model(checkpoint_path, data_dir, split="test", batch_size=128, device=None):
-    """Évalue un checkpoint TinyCNN sur le jeu de validation ou de test."""
+    """Évalue un checkpoint DrawGuess sur le jeu de validation ou de test."""
     if split not in {"val", "test"}:
         raise ValueError("split doit être 'val' ou 'test'.")
 
@@ -27,8 +27,7 @@ def evaluate_model(checkpoint_path, data_dir, split="test", batch_size=128, devi
     if classes != data_classes:
         raise ValueError("Les classes du checkpoint et du jeu de données diffèrent.")
 
-    model = TinyCNN(num_classes=len(classes))
-    model.load_state_dict(checkpoint["model_state_dict"])
+    model = model_from_checkpoint(checkpoint)
     model.to(device).eval()
 
     # On réutilise le même chargement que dans train.py.
