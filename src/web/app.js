@@ -69,13 +69,14 @@ guess.addEventListener("click", async () => {
   results.replaceChildren();
   statusLine.textContent = "Analyse du dessin…";
   try {
-    const pixels = prepareSketch(canvas);
-    if (!pixels) throw new Error("Dessine d’abord quelque chose.");
-    const weights = await loadWeights();
-    const predictions = classify(pixels, weights);
+    const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!png) throw new Error("Impossible de lire le dessin.");
+    const response = await fetch("/predict", { method: "POST", body: png });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
     if (snapshot !== revision) return;
     statusLine.textContent = "Les trois meilleures propositions :";
-    for (const { label, score } of predictions) {
+    for (const { label, score } of data.predictions) {
       const row = document.createElement("li");
       row.textContent = `${names[label] ?? label} : ${percent.format(score)}`;
       results.append(row);
