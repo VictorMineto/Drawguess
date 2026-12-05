@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DrawGuess</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./model.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>DrawGuess</h1>
+    <p>Dessine un avion, une pomme, un chat, une étoile ou un arbre. Le modèle essaiera de deviner.</p>
+    <canvas id="drawing" width="320" height="320" aria-label="Zone de dessin"></canvas>
+    <div class="actions">
+      <button id="guess" type="button">Deviner</button>
+      <button id="clear" type="button">Effacer</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <ol id="results"></ol>
+  </main>
+</body>
+</html>
