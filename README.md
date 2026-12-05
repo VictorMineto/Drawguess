@@ -5,7 +5,6 @@ Sketch recognition across all 345 categories of Google's [Quick, Draw! dataset](
 <p align="center">
   <img src="assets/demo.gif" width="660" alt="Animated illustration of a sketch being drawn, resized and processed by ResNet">
 </p>
-<p align="center"><sub>Illustration of the inference pipeline.</sub></p>
 
 ## Results
 
@@ -14,7 +13,7 @@ Sketch recognition across all 345 categories of Google's [Quick, Draw! dataset](
 | TinyCNN | 49.1% | 68.7% |
 | ResNet-18 | **73.09%** | **87.8%** |
 
-ResNet improves top-1 accuracy by 24 percentage points over the TinyCNN baseline. Top-1 is the best validation accuracy; top-3 is from the final epoch. The held-out test set has not been evaluated.
+ResNet improves top-1 accuracy by 24 percentage points over the TinyCNN baseline. Top-1 is the best validation accuracy. Top-3 is from the final epoch. The held-out test set has not been evaluated.
 
 <p align="center">
   <img src="assets/learning_curves.svg" width="850" alt="Measured accuracy and loss over 15 training epochs">
@@ -43,4 +42,3 @@ python -m src.web_app
 
 Open [localhost:8000](http://127.0.0.1:8000), draw a sketch and click **Predict**. The included ResNet checkpoint runs on CPU and returns the five highest-scoring categories. No training or dataset download is required.
 
-For the original five-class CNN demo, use `python -m src.web_app --model tinycnn`. Automated tests: `python -m unittest discover -s tests -v`.
