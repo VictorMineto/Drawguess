@@ -8,7 +8,7 @@ from pathlib import Path
 import torch
 from PIL import Image, UnidentifiedImageError
 
-from src.inference import Predictor
+from src.inference import Predictor, MODEL_PATH, RESNET_PATH
 
 
 MAX_BODY_BYTES = 256 * 1024
@@ -20,7 +20,7 @@ ASSETS = {
 WEB_DIR = Path(__file__).with_name("web")
 
 
-def make_handler(predictor):
+def make_handler(predictor, top_k=3):
     class DrawHandler(BaseHTTPRequestHandler):
         def reply(self, status, content_type, body):
             self.send_response(status)
@@ -35,6 +35,11 @@ def make_handler(predictor):
                        json.dumps(value, ensure_ascii=False).encode("utf-8"))
 
         def do_GET(self):
+            if self.path == "/model":
+                self.json_reply(200, {"architecture": predictor.architecture,
+                                      "categories": len(predictor.class_names),
+                                      "top_k": min(top_k, len(predictor.class_names))})
+                return
             if self.path not in ASSETS:
                 self.send_error(404)
                 return
@@ -60,7 +65,7 @@ def make_handler(predictor):
                     if image.size != (320, 320):
                         self.json_reply(400, {"error": "Le dessin doit faire 320 × 320 pixels."})
                         return
-                    predictions = predictor.predict(image)
+                    predictions = predictor.predict(image, top_k=top_k)
             except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
                 self.json_reply(400, {"error": "Ce dessin PNG est illisible."})
                 return
@@ -77,9 +82,11 @@ def make_handler(predictor):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--model", choices=("resnet18", "tinycnn"), default="resnet18")
     args = parser.parse_args()
     torch.set_num_threads(1)
-    handler = make_handler(Predictor())
+    predictor = Predictor(RESNET_PATH if args.model == "resnet18" else MODEL_PATH)
+    handler = make_handler(predictor, top_k=5 if args.model == "resnet18" else 3)
     with HTTPServer(("127.0.0.1", args.port), handler) as server:
         print(f"DrawGuess : http://127.0.0.1:{server.server_port}", flush=True)
         try:

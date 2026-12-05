@@ -6,11 +6,11 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw, ImageTk
 
-from src.model import TinyCNN
+from src.resnet import model_from_checkpoint
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CHECKPOINT = ROOT / "models" / "drawguess_cnn.pth"
+DEFAULT_CHECKPOINT = ROOT / "models" / "drawguess_resnet18.pth"
 PREVIEW_PATH = ROOT / "outputs" / "gui_preprocessed.png"
 
 CANVAS_SIZE = 300
@@ -18,7 +18,7 @@ STROKE_WIDTH = 10
 
 
 def load_model(checkpoint_path: Path):
-    """Charge sur CPU un TinyCNN entraîné, même si l'entraînement a utilisé un GPU."""
+    """Charge sur CPU un modèle entraîné, même si l'entraînement a utilisé un GPU."""
     if not checkpoint_path.is_file():
         raise FileNotFoundError(f"Checkpoint introuvable : {checkpoint_path}")
 
@@ -30,8 +30,7 @@ def load_model(checkpoint_path: Path):
 
     # L'ordre de cette liste est celui des sorties du réseau.
     class_names = checkpoint["class_names"]
-    model = TinyCNN(num_classes=len(class_names))
-    model.load_state_dict(checkpoint["model_state_dict"])
+    model = model_from_checkpoint(checkpoint)
     model.eval()
 
     return model, class_names
@@ -176,7 +175,7 @@ def main():
         "--checkpoint",
         type=Path,
         default=DEFAULT_CHECKPOINT,
-        help="Chemin du checkpoint TinyCNN à utiliser.",
+        help="Chemin du checkpoint à utiliser.",
     )
     args = parser.parse_args()
 

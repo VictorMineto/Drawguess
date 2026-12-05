@@ -5,10 +5,11 @@ import numpy as np
 import torch
 from PIL import Image
 
-from src.model import TinyCNN
+from src.resnet import model_from_checkpoint
 
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "drawguess_cnn.pth"
+RESNET_PATH = MODEL_PATH.with_name("drawguess_resnet18.pth")
 
 
 def prepare_drawing(image: Image.Image) -> Image.Image | None:
@@ -32,8 +33,8 @@ class Predictor:
     def __init__(self, path: Path = MODEL_PATH):
         checkpoint = torch.load(path, map_location="cpu", weights_only=True)
         self.class_names = checkpoint["class_names"]
-        self.model = TinyCNN(num_classes=len(self.class_names))
-        self.model.load_state_dict(checkpoint["model_state_dict"])
+        self.architecture = checkpoint.get("config", {}).get("architecture", "TinyCNN")
+        self.model = model_from_checkpoint(checkpoint)
         self.model.eval()
 
     @torch.inference_mode()

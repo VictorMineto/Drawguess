@@ -6,8 +6,11 @@ const guess = document.querySelector("#guess");
 const clear = document.querySelector("#clear");
 const statusLine = document.querySelector("#status");
 const results = document.querySelector("#results");
-const names = { airplane: "Avion", apple: "Pomme", cat: "Chat", star: "Étoile", tree: "Arbre" };
-const percent = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 1 });
+const modelInfo = document.querySelector("#model-info");
+fetch("/model").then(r => { if (!r.ok) throw new Error(); return r.json(); })
+  .then(m => { modelInfo.textContent = `${m.architecture} · ${m.categories} classes`; })
+  .catch(() => { modelInfo.textContent = "Local model"; });
+const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
 let pointer = null;
 let previous = null;
 let revision = 0;
@@ -21,7 +24,7 @@ function reset() {
   ink.strokeStyle = "#fff";
   ink.lineWidth = 10;
   ink.lineCap = "round";
-  statusLine.textContent = "";
+  statusLine.textContent = "Draw something to get started.";
   results.replaceChildren();
 }
 
@@ -35,7 +38,7 @@ canvas.addEventListener("pointerdown", event => {
   if (pointer !== null || event.button !== 0) return;
   event.preventDefault();
   revision++;
-  statusLine.textContent = "";
+  statusLine.textContent = "Ready to predict.";
   results.replaceChildren();
   pointer = event.pointerId;
   canvas.setPointerCapture(pointer);
@@ -47,7 +50,7 @@ canvas.addEventListener("pointerdown", event => {
 canvas.addEventListener("pointermove", event => {
   if (event.pointerId !== pointer) return;
   revision++;
-  statusLine.textContent = "";
+  statusLine.textContent = "Ready to predict.";
   results.replaceChildren();
   const next = point(event);
   ink.beginPath();
@@ -67,22 +70,35 @@ guess.addEventListener("click", async () => {
   const snapshot = revision;
   guess.disabled = true;
   results.replaceChildren();
-  statusLine.textContent = "Analyse du dessin…";
+  statusLine.textContent = "Analyzing sketch…";
   try {
     const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-    if (!png) throw new Error("Impossible de lire le dessin.");
+    if (!png) throw new Error("Unable to read sketch.");
     const response = await fetch("/predict", { method: "POST", body: png });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
     if (snapshot !== revision) return;
-    statusLine.textContent = "Les trois meilleures propositions :";
+    statusLine.textContent = "Top predictions";
     for (const { label, score } of data.predictions) {
       const row = document.createElement("li");
-      row.textContent = `${names[label] ?? label} : ${percent.format(score)}`;
+      const title = document.createElement("div");
+      title.className = "prediction-label";
+      const name = document.createElement("span");
+      name.textContent = label;
+      const value = document.createElement("strong");
+      value.textContent = percent.format(score);
+      title.append(name, value);
+      const track = document.createElement("div");
+      track.className = "track";
+      const fill = document.createElement("div");
+      fill.className = "fill";
+      fill.style.width = `${Math.max(0, Math.min(1, score)) * 100}%`;
+      track.append(fill);
+      row.append(title, track);
       results.append(row);
     }
   } catch (error) {
-    if (snapshot === revision) statusLine.textContent = error.message || "Analyse impossible.";
+    if (snapshot === revision) statusLine.textContent = error.message || "Prediction failed.";
   } finally {
     guess.disabled = false;
   }
