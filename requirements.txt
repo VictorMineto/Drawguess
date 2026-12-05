@@ -1,0 +1,14 @@
+# Calcul et entraînement
+numpy>=1.26,<3
+torch>=2.6,<3
+
+# Préparation, visualisation et évaluation
+matplotlib>=3.8,<4
+scikit-learn>=1.4,<2
+
+# Dessin et interface Pillow / Tkinter
+Pillow>=10,<14
+
+# Notebook et noyau Python
+ipykernel>=6.29,<8
+jupyterlab>=4,<5
